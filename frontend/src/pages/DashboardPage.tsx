@@ -631,7 +631,7 @@ const CategoryTreeNode: React.FC<CategoryTreeNodeProps> = (props) => {
 
 
 export const DashboardPage: React.FC = () => {
-  const { user, loading: authLoading, openAuthModal } = useAuth();
+  const { user, loading: authLoading, openAuthModal, deleteAccount } = useAuth();
   const { t, lang } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
@@ -958,6 +958,10 @@ export const DashboardPage: React.FC = () => {
   });
   const [savingAuthorProfile, setSavingAuthorProfile] = useState(false);
   const [profileSuccessMsg, setProfileSuccessMsg] = useState('');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -4174,6 +4178,102 @@ export const DashboardPage: React.FC = () => {
                     </button>
                   </div>
                 </form>
+
+                {/* Account Deletion (Google Play Store Account Deletion Compliance) */}
+                {!user?.is_superuser && (
+                  <div className="mt-8 pt-6 border-t border-rose-200">
+                    <div className="bg-rose-50/70 border border-rose-200 rounded-sm p-4 sm:p-5">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <h3 className="font-bengali font-bold text-sm text-rose-900 flex items-center gap-1.5">
+                            <AlertTriangle className="w-4 h-4 text-rose-600" />
+                            <span>{lang === 'en' ? 'Delete Account' : 'অ্যাকাউন্ট মুছে ফেলুন'}</span>
+                          </h3>
+                          <p className="text-xs text-rose-800/80 font-bengali mt-1">
+                            {lang === 'en'
+                              ? 'Permanently delete your account and associated profile data. This action cannot be undone.'
+                              : 'আপনার অ্যাকাউন্ট ও প্রোফাইল তথ্য স্থায়ীভাবে মুছে ফেলুন। মুছে ফেলার পর তা আর ফিরিয়ে আনা যাবে না।'}
+                          </p>
+                        </div>
+                        {!showDeleteConfirm && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowDeleteConfirm(true);
+                              setDeleteError('');
+                            }}
+                            className="px-4 py-2 rounded-sm border border-rose-300 bg-white text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bengali font-semibold transition shrink-0"
+                          >
+                            {lang === 'en' ? 'Delete My Account' : 'অ্যাকাউন্ট ডিলিট করুন'}
+                          </button>
+                        )}
+                      </div>
+
+                      {showDeleteConfirm && (
+                        <div className="mt-4 pt-4 border-t border-rose-200 space-y-3">
+                          {deleteError && (
+                            <p className="text-xs text-rose-700 font-bengali bg-white border border-rose-200 rounded px-3 py-2">
+                              {deleteError}
+                            </p>
+                          )}
+                          <div>
+                            <label className="block text-xs font-bengali font-semibold text-rose-900 mb-1">
+                              {lang === 'en'
+                                ? 'Confirm your current password to permanently delete your account:'
+                                : 'স্থায়ীভাবে অ্যাকাউন্ট মুছে ফেলতে আপনার বর্তমান পাসওয়ার্ড দিন:'}
+                            </label>
+                            <input
+                              type="password"
+                              value={deletePassword}
+                              onChange={(e) => setDeletePassword(e.target.value)}
+                              placeholder="••••••••"
+                              className="w-full max-w-sm px-3 py-2 text-xs bg-white border border-rose-300 rounded focus:outline-none focus:border-rose-600 font-sans"
+                            />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={deletingAccount || !deletePassword}
+                              onClick={async () => {
+                                setDeleteError('');
+                                setDeletingAccount(true);
+                                try {
+                                  await deleteAccount(deletePassword);
+                                  navigate('/');
+                                } catch (err: any) {
+                                  const parsed = parseApiError(err, lang);
+                                  setDeleteError(parsed.message);
+                                } finally {
+                                  setDeletingAccount(false);
+                                }
+                              }}
+                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-rose-700 hover:bg-rose-800 disabled:opacity-50 text-white text-xs font-bengali font-semibold transition"
+                            >
+                              {deletingAccount ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="w-3.5 h-3.5" />
+                              )}
+                              <span>{lang === 'en' ? 'Permanently Delete' : 'স্থায়ীভাবে মুছে ফেলুন'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deletingAccount}
+                              onClick={() => {
+                                setShowDeleteConfirm(false);
+                                setDeletePassword('');
+                                setDeleteError('');
+                              }}
+                              className="px-4 py-2 rounded-sm bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-xs font-bengali font-semibold transition"
+                            >
+                              {lang === 'en' ? 'Cancel' : 'বাতিল'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

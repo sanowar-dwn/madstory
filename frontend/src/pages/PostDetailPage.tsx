@@ -8,6 +8,7 @@ import { SocialShareBar } from '../components/ui/SocialShareBar';
 import { Sidebar } from '../components/home/Sidebar';
 import { useLanguage } from '../context/LanguageContext';
 import { toast } from '../context/ToastContext';
+import { getPublicOrigin } from '../utils/platform';
 import { Loader2, Clock, Eye, ArrowLeft } from 'lucide-react';
 
 interface PostDetailPageProps {
@@ -91,7 +92,7 @@ export const PostDetailPage: React.FC<PostDetailPageProps> = ({ categories: prop
       let rawImage = article.image || '/assets/images/18-1024x678.jpg';
       let imageUrl = rawImage;
       if (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
-        const origin = typeof window !== 'undefined' ? window.location.origin : 'https://themadstory.com';
+        const origin = getPublicOrigin();
         imageUrl = `${origin}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
       }
 
@@ -126,7 +127,7 @@ export const PostDetailPage: React.FC<PostDetailPageProps> = ({ categories: prop
 
     return () => {
       document.title = 'The Mad Story — শিল্প, সাহিত্য, সংস্কৃতি ও সমকালীন জীবনধারার পত্রিকা';
-      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://themadstory.com';
+      const origin = getPublicOrigin();
       const fallbackLogo = `${origin}/assets/images/Madstory-logo-bangla.png`;
       setMetaTag('og:type', 'website');
       setMetaTag('og:title', 'The Mad Story — শিল্প, সাহিত্য, সংস্কৃতি ও সমকালীন জীবনধারার পত্রিকা');

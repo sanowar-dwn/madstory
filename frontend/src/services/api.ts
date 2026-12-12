@@ -180,6 +180,13 @@ export const api = {
     return res.data;
   },
 
+  deleteMyAccount: async (password: string): Promise<void> => {
+    await apiClient.delete('/auth/me/', { data: { password } });
+    localStorage.removeItem('madstory_access_token');
+    localStorage.removeItem('madstory_refresh_token');
+    localStorage.removeItem('madstory_user');
+  },
+
   logout: () => {
     localStorage.removeItem('madstory_access_token');
     localStorage.removeItem('madstory_refresh_token');

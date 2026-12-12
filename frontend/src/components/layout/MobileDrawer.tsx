@@ -241,6 +241,42 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                 {t('nav.contact')}
               </Link>
             </li>
+            <li>
+              <Link
+                to="/editorial-policy"
+                onClick={onClose}
+                className="block py-2 px-3 text-gray-800 hover:text-[#800020] hover:bg-[#f7f2eb] rounded"
+              >
+                {lang === 'en' ? 'Editorial Policy' : 'সম্পাদকীয় নীতিমালা'}
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/privacy-policy"
+                onClick={onClose}
+                className="block py-2 px-3 text-gray-800 hover:text-[#800020] hover:bg-[#f7f2eb] rounded"
+              >
+                {lang === 'en' ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/terms"
+                onClick={onClose}
+                className="block py-2 px-3 text-gray-800 hover:text-[#800020] hover:bg-[#f7f2eb] rounded"
+              >
+                {lang === 'en' ? 'Terms of Service' : 'ব্যবহারের শর্তাবলী'}
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/account-deletion"
+                onClick={onClose}
+                className="block py-2 px-3 text-gray-800 hover:text-[#800020] hover:bg-[#f7f2eb] rounded"
+              >
+                {lang === 'en' ? 'Account Deletion' : 'অ্যাকাউন্ট মুছে ফেলা'}
+              </Link>
+            </li>
           </ul>
         </div>
 

@@ -167,14 +167,30 @@ export const Footer: React.FC<FooterProps> = ({
       <div className="bg-[#141416] py-4 border-t border-[#26262a] text-center text-xs">
         <div className={`madstory-container flex flex-col sm:flex-row items-center justify-between gap-3 text-gray-500 ${lang === 'bn' ? 'font-bengali' : 'font-sans'}`}>
           <p>{copyright}</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
             <Link to="/about" className="hover:text-gray-300 transition">{t('nav.about')}</Link>
             <span>•</span>
             <Link to="/contact" className="hover:text-gray-300 transition">{t('nav.contact')}</Link>
             <span>•</span>
+            <Link to="/editorial-policy" className="hover:text-gray-300 transition">
+              {lang === 'en' ? 'Editorial Policy' : 'সম্পাদকীয় নীতিমালা'}
+            </Link>
+            <span>•</span>
+            <Link to="/privacy-policy" className="hover:text-gray-300 transition">
+              {lang === 'en' ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}
+            </Link>
+            <span>•</span>
+            <Link to="/terms" className="hover:text-gray-300 transition">
+              {lang === 'en' ? 'Terms' : 'শর্তাবলী'}
+            </Link>
+            <span>•</span>
+            <Link to="/account-deletion" className="hover:text-gray-300 transition">
+              {lang === 'en' ? 'Delete Account' : 'অ্যাকাউন্ট মুছুন'}
+            </Link>
+            <span>•</span>
             <button
               onClick={scrollToTop}
-              className="flex items-center gap-1 text-[#800020] hover:text-white font-bold transition ml-2"
+              className="flex items-center gap-1 text-[#800020] hover:text-white font-bold transition ml-1"
             >
               <span>{lang === 'en' ? 'Top' : 'উপরে যান'}</span>
               <ArrowUp className="w-3.5 h-3.5" />

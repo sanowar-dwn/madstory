@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { toast } from '../../context/ToastContext';
+import { getPublicOrigin } from '../../utils/platform';
 
 interface SocialShareBarProps {
   title: string;
@@ -56,7 +57,7 @@ export const SocialShareBar: React.FC<SocialShareBarProps> = ({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://themadstory.com';
+  const origin = getPublicOrigin();
 
   const rawUrl = url || (slug ? `${origin}/post/${slug}` : (typeof window !== 'undefined' ? window.location.href : ''));
 

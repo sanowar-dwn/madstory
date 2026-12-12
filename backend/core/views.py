@@ -775,6 +775,25 @@ class CurrentUserView(APIView):
         user.refresh_from_db()
         return Response(UserSerializer(user).data)
 
+    def delete(self, request):
+        """Allow an authenticated non-superuser to permanently delete their own account."""
+        user = request.user
+        if user.is_superuser:
+            return Response(
+                {'error': 'Superadmin accounts cannot be self-deleted.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        password = request.data.get('password', '')
+        if not password or not user.check_password(password):
+            return Response(
+                {'error': 'Invalid password. Please confirm your current password.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user.delete()
+        return Response({'detail': 'Account deleted successfully.'}, status=status.HTTP_200_OK)
+
 
 class AuthorViewSet(viewsets.ModelViewSet):
     """

@@ -9,6 +9,7 @@ interface AuthContextType {
   login: (u: string, p: string) => Promise<void>;
   register: (payload: { username: string; email: string; password: string; first_name?: string; last_name?: string }) => Promise<void>;
   logout: () => void;
+  deleteAccount: (password: string) => Promise<void>;
   authModalOpen: boolean;
   authModalMode: 'login' | 'signup';
   openAuthModal: (mode?: 'login' | 'signup') => void;
@@ -79,6 +80,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
+  const deleteAccount = async (password: string) => {
+    await api.deleteMyAccount(password);
+    setUser(null);
+    toast.info('আপনার অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলা হয়েছে।', {
+      title: 'অ্যাকাউন্ট মুছে ফেলা হয়েছে',
+    });
+  };
+
   const openAuthModal = (mode: 'login' | 'signup' = 'login') => {
     setAuthModalMode(mode);
     setAuthModalOpen(true);
@@ -96,6 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         register,
         logout,
+        deleteAccount,
         authModalOpen,
         authModalMode,
         openAuthModal,

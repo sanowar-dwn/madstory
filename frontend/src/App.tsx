@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import { TopBar } from './components/layout/TopBar';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -12,6 +14,10 @@ import { CategoryPage } from './pages/CategoryPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
+import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
+import { TermsPage } from './pages/TermsPage';
+import { AccountDeletionPage } from './pages/AccountDeletionPage';
+import { EditorialPolicyPage } from './pages/EditorialPolicyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { AuthorDetailPage } from './pages/AuthorDetailPage';
@@ -38,6 +44,36 @@ const AppContent: React.FC = () => {
   const [recentArticles, setRecentArticles] = useState<Article[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const backStateRef = useRef({ searchOpen, mobileMenuOpen, pathname: location.pathname });
+  backStateRef.current = { searchOpen, mobileMenuOpen, pathname: location.pathname };
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    const listenerPromise = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      const { searchOpen: isSearchOpen, mobileMenuOpen: isDrawerOpen, pathname } = backStateRef.current;
+      if (isSearchOpen) {
+        setSearchOpen(false);
+        return;
+      }
+      if (isDrawerOpen) {
+        setMobileMenuOpen(false);
+        return;
+      }
+      if (canGoBack && pathname !== '/') {
+        navigate(-1);
+        return;
+      }
+      CapacitorApp.exitApp();
+    });
+
+    return () => {
+      listenerPromise.then((handle) => handle.remove()).catch(() => {});
+    };
+  }, [navigate]);
 
   useEffect(() => {
     const initApp = async () => {
@@ -89,6 +125,11 @@ const AppContent: React.FC = () => {
             <Route path="/categories" element={<CategoriesPage categories={categories} />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/terms-of-service" element={<TermsPage />} />
+            <Route path="/account-deletion" element={<AccountDeletionPage />} />
+            <Route path="/editorial-policy" element={<EditorialPolicyPage />} />
             <Route path="/author/:username" element={<AuthorDetailPage />} />
             <Route path="/dashboard/*" element={<DashboardPage />} />
             <Route path="*" element={<NotFoundPage />} />
